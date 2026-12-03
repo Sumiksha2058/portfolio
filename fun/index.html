@@ -89,6 +89,17 @@
             font-size: 0.95rem;
         }
 
+        .game-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .game-actions .btn {
+            width: 100%;
+            text-align: center;
+        }
+
         @media (max-width: 768px) {
             .header h1 {
                 font-size: 2rem;
@@ -125,7 +136,10 @@
                 <div class="game-content">
                     <h2>Budhhi Chal</h2>
                     <p>A classic strategy game. Play against the computer with three difficulty levels or challenge a friend in local multiplayer mode.</p>
-                    <a href="budhhi-chal/index.html" class="btn btn-primary">Play Game <i class="fas fa-arrow-right"></i></a>
+                    <div class="game-actions">
+                        <a href="budhhi-chal/index.html" class="btn btn-primary">Play Game <i class="fas fa-arrow-right"></i></a>
+                        <a href="https://claude.ai/code/artifact/f5eefb14-c7dc-4127-96c2-3b0d2e162f71" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">Open Shared Version <i class="fas fa-external-link-alt"></i></a>
+                    </div>
                 </div>
             </div>
 
