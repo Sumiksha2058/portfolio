@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dots & Boxes - Fun Zone</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #e0e5ec;
+            --panel: #f0f4f8;
+            --ink: #2d3748;
+            --muted: #718096;
+            --accent: #667eea;
+            --accent-dark: #764ba2;
+            --p1: #667eea;
+            --p2: #ed64a6;
+            --line: #cbd5e0;
+            --shadow: 6px 6px 14px #c1c5ca, -6px -6px 14px #ffffff;
+            --shadow-inset: inset 3px 3px 7px #c1c5ca, inset -3px -3px 7px #ffffff;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 24px 16px;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--ink);
+            background: linear-gradient(135deg, #e0e5ec 0%, #f0f4f8 100%);
+        }
+        .page { max-width: 920px; margin: 0 auto; }
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 700;
+            padding: 11px 18px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 28px;
+        }
+        .back-link:hover { transform: translateY(-2px); }
+        .hero { text-align: center; margin-bottom: 28px; }
+        h1 { margin: 0 0 8px; font-size: clamp(2rem, 5vw, 3rem); }
+        .subtitle { margin: 0; color: var(--muted); font-weight: 600; }
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(300px, 1fr) 270px;
+            gap: 28px;
+            align-items: start;
+        }
+        .board-card, .score-card {
+            background: var(--panel);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+        }
+        .board-card { padding: clamp(20px, 5vw, 42px); }
+        .board-wrap { width: min(100%, 520px); margin: 0 auto; }
+        .board {
+            --cell: calc((100% - 24px) / 3);
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1;
+            padding: 12px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            background: var(--panel);
+            border-radius: 18px;
+            box-shadow: var(--shadow-inset);
+        }
+        .boxes {
+            position: absolute;
+            inset: 12px;
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            grid-template-rows: repeat(7, 1fr);
+            pointer-events: none;
+        }
+        .box { display: grid; place-items: center; font-size: clamp(1.4rem, 4vw, 2.2rem); font-weight: 900; border-radius: 8px; grid-column: span 1; grid-row: span 1; }
+        .box.p1 { color: var(--p1); background: rgba(102,126,234,.16); }
+        .box.p2 { color: var(--p2); background: rgba(237,100,166,.16); }
+        .edges {
+            position: absolute;
+            inset: 12px;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            grid-template-rows: repeat(7, 1fr);
+        }
+        .edge {
+            border: 0;
+            padding: 0;
+            background: var(--line);
+            border-radius: 10px;
+            cursor: pointer;
+            align-self: center;
+            justify-self: center;
+            transition: background .18s ease, transform .18s ease, box-shadow .18s ease;
+        }
+        .edge:hover:not(:disabled) { background: var(--accent); transform: scale(1.08); box-shadow: 0 0 0 5px rgba(102,126,234,.14); }
+        .edge:disabled { cursor: default; }
+        .edge.p1 { background: var(--p1); }
+        .edge.p2 { background: var(--p2); }
+        .h-edge { height: 13px; width: 100%; }
+        .v-edge { width: 13px; height: 100%; }
+        .h-edge:hover:not(:disabled) { transform: scaleY(1.35); }
+        .v-edge:hover:not(:disabled) { transform: scaleX(1.35); }
+        .dots {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            pointer-events: none;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(4, 1fr);
+        }
+        .dot { width: 20px; height: 20px; background: var(--ink); border-radius: 50%; place-self: center; box-shadow: 0 2px 5px rgba(45,55,72,.25); }
+        .status { text-align: center; margin: 24px 0 0; font-weight: 800; color: var(--accent-dark); min-height: 24px; }
+        .score-card { padding: 24px; }
+        .score-card h2 { margin: 0 0 20px; font-size: 1.35rem; }
+        .score { display: flex; justify-content: space-between; align-items: center; padding: 16px; border-radius: 15px; margin-bottom: 12px; background: rgba(255,255,255,.52); border: 2px solid transparent; }
+        .score.active { border-color: currentColor; }
+        .player-name { display: flex; align-items: center; gap: 9px; font-weight: 800; }
+        .swatch { width: 13px; height: 13px; border-radius: 50%; background: currentColor; }
+        .score strong { font-size: 1.8rem; }
+        .p1-text { color: var(--p1); } .p2-text { color: var(--p2); }
+        .new-game { width: 100%; border: 0; border-radius: 13px; padding: 14px; margin-top: 10px; color: white; font-size: 1rem; font-weight: 800; cursor: pointer; background: linear-gradient(135deg, var(--accent), var(--accent-dark)); box-shadow: 0 5px 0 #5365c2; }
+        .new-game:active { transform: translateY(3px); box-shadow: 0 2px 0 #5365c2; }
+        .rules { margin: 22px 0 0; color: var(--muted); font-size: .92rem; line-height: 1.55; }
+        @media (max-width: 700px) { .layout { grid-template-columns: 1fr; } .score-card { order: -1; } .score-card h2 { display: none; } .score { display: inline-flex; width: calc(50% - 8px); margin-right: 8px; } .new-game { margin-top: 4px; } .rules { display: none; } }
+        @media (max-width: 420px) { .board-card { padding: 14px; } .dot { width: 15px; height: 15px; } .edge { border-radius: 7px; } }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <a class="back-link" href="index.html"><i class="fas fa-arrow-left"></i> Back to Fun Zone</a>
+        <header class="hero">
+            <h1><i class="fas fa-border-all"></i> Dots &amp; Boxes</h1>
+            <p class="subtitle">Claim the most boxes to win</p>
+        </header>
+        <div class="layout">
+            <section class="board-card" aria-label="Dots and Boxes board">
+                <div class="board-wrap">
+                    <div class="board" id="board">
+                        <div class="boxes" id="boxes"></div>
+                        <div class="edges" id="edges"></div>
+                        <div class="dots" aria-hidden="true">
+                            <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+                            <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+                            <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+                            <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+                        </div>
+                    </div>
+                </div>
+                <p class="status" id="status" aria-live="polite"></p>
+            </section>
+            <aside class="score-card">
+                <h2>Scoreboard</h2>
+                <div class="score p1-text active" id="score1"><span class="player-name"><span class="swatch"></span> Player 1</span><strong>0</strong></div>
+                <div class="score p2-text" id="score2"><span class="player-name"><span class="swatch"></span> Player 2</span><strong>0</strong></div>
+                <button class="new-game" id="newGame"><i class="fas fa-rotate"></i> New Game</button>
+                <p class="rules">Take turns drawing one line. Complete a box to claim it and play again. The player with the most boxes wins.</p>
+            </aside>
+        </div>
+    </main>
+    <script>
+        const edgesEl = document.getElementById('edges');
+        const boxesEl = document.getElementById('boxes');
+        const statusEl = document.getElementById('status');
+        const scoreEls = [document.getElementById('score1'), document.getElementById('score2')];
+        const totalEdges = 24;
+        let edgeOwners, boxOwners, scores, currentPlayer;
+
+        function resetGame() {
+            edgeOwners = Array(totalEdges).fill(null);
+            boxOwners = Array(9).fill(null);
+            scores = [0, 0];
+            currentPlayer = 0;
+            render();
+        }
+
+        function render() {
+            edgesEl.innerHTML = '';
+            for (let i = 0; i < totalEdges; i++) {
+                const button = document.createElement('button');
+                const horizontal = i < 12;
+                const position = horizontal ? i : i - 12;
+                const row = horizontal ? Math.floor(position / 3) : Math.floor(position / 4);
+                const col = horizontal ? position % 3 : position % 4;
+                button.className = `${horizontal ? 'h-edge' : 'v-edge'} ${horizontal ? 'h' : 'v'}${position}`;
+                button.style.gridColumn = String(horizontal ? (col * 2 + 2) : (col * 2 + 1));
+                button.style.gridRow = String(horizontal ? (row * 2 + 1) : (row * 2 + 2));
+                button.setAttribute('aria-label', `${horizontal ? 'Horizontal' : 'Vertical'} line ${position + 1}`);
+                button.disabled = edgeOwners[i] !== null;
+                if (edgeOwners[i] !== null) button.classList.add(`p${edgeOwners[i] + 1}`);
+                button.addEventListener('click', () => playEdge(i));
+                edgesEl.appendChild(button);
+            }
+            boxesEl.innerHTML = '';
+            boxOwners.forEach((owner, boxIndex) => {
+                const box = document.createElement('div');
+                box.className = owner === null ? 'box' : `box p${owner + 1}`;
+                const boxRow = Math.floor(boxIndex / 3);
+                const boxCol = boxIndex % 3;
+                box.style.gridColumn = String(boxCol * 2 + 2);
+                box.style.gridRow = String(boxRow * 2 + 2);
+                if (owner !== null) box.textContent = owner === 0 ? '1' : '2';
+                boxesEl.appendChild(box);
+            });
+            scoreEls.forEach((el, i) => {
+                el.querySelector('strong').textContent = scores[i];
+                el.classList.toggle('active', currentPlayer === i && boxOwners.includes(null));
+            });
+            if (!boxOwners.includes(null)) {
+                const winner = scores[0] === scores[1] ? 'It’s a draw!' : `Player ${scores[0] > scores[1] ? 1 : 2} wins!`;
+                statusEl.textContent = `${winner} Start a new game to play again.`;
+            } else {
+                statusEl.textContent = `Player ${currentPlayer + 1}'s turn`;
+            }
+        }
+
+        function playEdge(index) {
+            if (edgeOwners[index] !== null || !boxOwners.includes(null)) return;
+            edgeOwners[index] = currentPlayer;
+            const completed = findCompletedBoxes();
+            completed.forEach(box => {
+                boxOwners[box] = currentPlayer;
+                scores[currentPlayer]++;
+            });
+            if (completed.length === 0) currentPlayer = 1 - currentPlayer;
+            render();
+        }
+
+        function findCompletedBoxes() {
+            const completed = [];
+            for (let row = 0; row < 3; row++) {
+                for (let col = 0; col < 3; col++) {
+                    const box = row * 3 + col;
+                    if (boxOwners[box] !== null) continue;
+                    const top = row * 3 + col;
+                    const bottom = (row + 1) * 3 + col;
+                    const left = 12 + row * 4 + col;
+                    const right = 12 + row * 4 + col + 1;
+                    if ([top, bottom, left, right].every(edge => edgeOwners[edge] !== null)) completed.push(box);
+                }
+            }
+            return completed;
+        }
+
+        document.getElementById('newGame').addEventListener('click', resetGame);
+        resetGame();
+    </script>
+</body>
+</html>
