@@ -59,65 +59,30 @@
         .board-card { padding: clamp(20px, 5vw, 42px); }
         .board-wrap { width: min(100%, 520px); margin: 0 auto; }
         .board {
-            --cell: calc((100% - 24px) / 3);
             position: relative;
             width: 100%;
             aspect-ratio: 1;
             padding: 12px;
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            grid-template-rows: repeat(3, 1fr);
             background: var(--panel);
             border-radius: 18px;
             box-shadow: var(--shadow-inset);
         }
-        .boxes {
-            position: absolute;
-            inset: 12px;
-            display: grid;
-            grid-template-columns: repeat(7, 1fr);
-            grid-template-rows: repeat(7, 1fr);
-            pointer-events: none;
-        }
-        .box { display: grid; place-items: center; font-size: clamp(1.4rem, 4vw, 2.2rem); font-weight: 900; border-radius: 8px; grid-column: span 1; grid-row: span 1; }
-        .box.p1 { color: var(--p1); background: rgba(102,126,234,.16); }
-        .box.p2 { color: var(--p2); background: rgba(237,100,166,.16); }
-        .edges {
-            position: absolute;
-            inset: 12px;
-            z-index: 2;
-            display: grid;
-            grid-template-columns: repeat(7, 1fr);
-            grid-template-rows: repeat(7, 1fr);
-        }
-        .edge {
-            border: 0;
-            padding: 0;
-            background: var(--line);
-            border-radius: 10px;
-            cursor: pointer;
-            align-self: center;
-            justify-self: center;
-            transition: background .18s ease, transform .18s ease, box-shadow .18s ease;
-        }
-        .edge:hover:not(:disabled) { background: var(--accent); transform: scale(1.08); box-shadow: 0 0 0 5px rgba(102,126,234,.14); }
-        .edge:disabled { cursor: default; }
-        .edge.p1 { background: var(--p1); }
-        .edge.p2 { background: var(--p2); }
-        .h-edge { height: 13px; width: 100%; }
-        .v-edge { width: 13px; height: 100%; }
-        .h-edge:hover:not(:disabled) { transform: scaleY(1.35); }
-        .v-edge:hover:not(:disabled) { transform: scaleX(1.35); }
-        .dots {
-            position: absolute;
-            inset: 0;
-            z-index: 3;
-            pointer-events: none;
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            grid-template-rows: repeat(4, 1fr);
-        }
-        .dot { width: 20px; height: 20px; background: var(--ink); border-radius: 50%; place-self: center; box-shadow: 0 2px 5px rgba(45,55,72,.25); }
+        .game-svg { width: 100%; height: 100%; display: block; overflow: visible; touch-action: none; }
+        .game-line { stroke: var(--line); stroke-width: 8; stroke-linecap: round; cursor: crosshair; transition: stroke .18s ease, stroke-width .18s ease; }
+        .game-line:hover { stroke: var(--accent); stroke-width: 11; }
+        .game-line.p1 { stroke: var(--p1); }
+        .game-line.p2 { stroke: var(--p2); }
+        .preview-line { stroke: var(--accent); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 8 7; pointer-events: none; opacity: .8; }
+        .game-box { rx: 8; pointer-events: none; }
+        .game-box.p1 { fill: rgba(102,126,234,.16); }
+        .game-box.p2 { fill: rgba(237,100,166,.16); }
+        .box-label { font-size: 18px; font-weight: 900; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+        .box-label.p1 { fill: var(--p1); }
+        .box-label.p2 { fill: var(--p2); }
+        .game-dot { fill: var(--ink); stroke: var(--panel); stroke-width: 4; cursor: grab; transition: fill .16s ease, r .16s ease; }
+        .game-dot:hover, .game-dot.dragging { fill: var(--accent); }
+        .game-dot.dragging { cursor: grabbing; }
+        .drag-help { margin: 16px 0 0; text-align: center; color: var(--muted); font-size: .9rem; font-weight: 600; }
         .status { text-align: center; margin: 24px 0 0; font-weight: 800; color: var(--accent-dark); min-height: 24px; }
         .score-card { padding: 24px; }
         .score-card h2 { margin: 0 0 20px; font-size: 1.35rem; }
@@ -145,17 +110,11 @@
             <section class="board-card" aria-label="Dots and Boxes board">
                 <div class="board-wrap">
                     <div class="board" id="board">
-                        <div class="boxes" id="boxes"></div>
-                        <div class="edges" id="edges"></div>
-                        <div class="dots" aria-hidden="true">
-                            <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
-                            <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
-                            <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
-                            <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
-                        </div>
+                        <svg class="game-svg" id="gameSvg" viewBox="0 0 300 300" role="application" aria-label="Dots and Boxes board"></svg>
                     </div>
                 </div>
                 <p class="status" id="status" aria-live="polite"></p>
+                <p class="drag-help"><i class="fas fa-hand-pointer"></i> Drag from one dot to a neighboring dot to draw a line.</p>
             </section>
             <aside class="score-card">
                 <h2>Scoreboard</h2>
@@ -167,12 +126,16 @@
         </div>
     </main>
     <script>
-        const edgesEl = document.getElementById('edges');
-        const boxesEl = document.getElementById('boxes');
+        const svg = document.getElementById('gameSvg');
         const statusEl = document.getElementById('status');
         const scoreEls = [document.getElementById('score1'), document.getElementById('score2')];
         const totalEdges = 24;
+        const coordinates = Array.from({ length: 16 }, (_, index) => ({
+            x: 25 + (index % 4) * 83.3333,
+            y: 25 + Math.floor(index / 4) * 83.3333
+        }));
         let edgeOwners, boxOwners, scores, currentPlayer;
+        let dragState = null;
 
         function resetGame() {
             edgeOwners = Array(totalEdges).fill(null);
@@ -183,32 +146,21 @@
         }
 
         function render() {
-            edgesEl.innerHTML = '';
+            svg.innerHTML = '';
+            renderBoxes();
             for (let i = 0; i < totalEdges; i++) {
-                const button = document.createElement('button');
-                const horizontal = i < 12;
-                const position = horizontal ? i : i - 12;
-                const row = horizontal ? Math.floor(position / 3) : Math.floor(position / 4);
-                const col = horizontal ? position % 3 : position % 4;
-                button.className = `${horizontal ? 'h-edge' : 'v-edge'} ${horizontal ? 'h' : 'v'}${position}`;
-                button.style.gridColumn = String(horizontal ? (col * 2 + 2) : (col * 2 + 1));
-                button.style.gridRow = String(horizontal ? (row * 2 + 1) : (row * 2 + 2));
-                button.setAttribute('aria-label', `${horizontal ? 'Horizontal' : 'Vertical'} line ${position + 1}`);
-                button.disabled = edgeOwners[i] !== null;
-                if (edgeOwners[i] !== null) button.classList.add(`p${edgeOwners[i] + 1}`);
-                button.addEventListener('click', () => playEdge(i));
-                edgesEl.appendChild(button);
+                const [start, end] = edgeDots(i);
+                const line = svgElement('line', {
+                    x1: coordinates[start].x, y1: coordinates[start].y,
+                    x2: coordinates[end].x, y2: coordinates[end].y,
+                    class: `game-line${edgeOwners[i] === null ? '' : ` p${edgeOwners[i] + 1}`}`,
+                    'aria-label': `Line from dot ${start + 1} to dot ${end + 1}`
+                });
+                svg.appendChild(line);
             }
-            boxesEl.innerHTML = '';
-            boxOwners.forEach((owner, boxIndex) => {
-                const box = document.createElement('div');
-                box.className = owner === null ? 'box' : `box p${owner + 1}`;
-                const boxRow = Math.floor(boxIndex / 3);
-                const boxCol = boxIndex % 3;
-                box.style.gridColumn = String(boxCol * 2 + 2);
-                box.style.gridRow = String(boxRow * 2 + 2);
-                if (owner !== null) box.textContent = owner === 0 ? '1' : '2';
-                boxesEl.appendChild(box);
+            coordinates.forEach((point, index) => {
+                const dot = svgElement('circle', { cx: point.x, cy: point.y, r: 10, class: 'game-dot', 'data-dot': index });
+                svg.appendChild(dot);
             });
             scoreEls.forEach((el, i) => {
                 el.querySelector('strong').textContent = scores[i];
@@ -222,7 +174,54 @@
             }
         }
 
-        function playEdge(index) {
+        function svgElement(tag, attributes) {
+            const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+            Object.entries(attributes).forEach(([name, value]) => element.setAttribute(name, value));
+            return element;
+        }
+
+        function renderBoxes() {
+            boxOwners.forEach((owner, boxIndex) => {
+                if (owner === null) return;
+                const row = Math.floor(boxIndex / 3);
+                const col = boxIndex % 3;
+                const x = 25 + col * 83.3333 + 12;
+                const y = 25 + row * 83.3333 + 12;
+                const rect = svgElement('rect', { x, y, width: 59, height: 59, class: `game-box p${owner + 1}` });
+                const label = svgElement('text', { x: x + 29.5, y: y + 29.5, class: `box-label p${owner + 1}` });
+                label.textContent = owner === 0 ? '1' : '2';
+                svg.append(rect, label);
+            });
+        }
+
+        function edgeDots(index) {
+            if (index < 12) {
+                const row = Math.floor(index / 3);
+                const col = index % 3;
+                return [row * 4 + col, row * 4 + col + 1];
+            }
+            const position = index - 12;
+            const row = Math.floor(position / 4);
+            const col = position % 4;
+            return [row * 4 + col, (row + 1) * 4 + col];
+        }
+
+        function edgeIndex(start, end) {
+            const startRow = Math.floor(start / 4), startCol = start % 4;
+            const endRow = Math.floor(end / 4), endCol = end % 4;
+            if (startRow === endRow) return startRow * 3 + Math.min(startCol, endCol);
+            return 12 + Math.min(startRow, endRow) * 4 + startCol;
+        }
+
+        function areNeighbors(start, end) {
+            const rowGap = Math.abs(Math.floor(start / 4) - Math.floor(end / 4));
+            const colGap = Math.abs((start % 4) - (end % 4));
+            return rowGap + colGap === 1;
+        }
+
+        function playConnection(start, end) {
+            if (!areNeighbors(start, end)) return;
+            const index = edgeIndex(start, end);
             if (edgeOwners[index] !== null || !boxOwners.includes(null)) return;
             edgeOwners[index] = currentPlayer;
             const completed = findCompletedBoxes();
@@ -233,6 +232,61 @@
             if (completed.length === 0) currentPlayer = 1 - currentPlayer;
             render();
         }
+
+        function svgPoint(event) {
+            const rect = svg.getBoundingClientRect();
+            return {
+                x: (event.clientX - rect.left) * 300 / rect.width,
+                y: (event.clientY - rect.top) * 300 / rect.height
+            };
+        }
+
+        function nearestDot(point) {
+            let closest = null;
+            let distance = Infinity;
+            coordinates.forEach((dot, index) => {
+                const currentDistance = Math.hypot(dot.x - point.x, dot.y - point.y);
+                if (currentDistance < distance) { distance = currentDistance; closest = index; }
+            });
+            return distance < 24 ? closest : null;
+        }
+
+        function updatePreview(endPoint) {
+            if (!dragState) return;
+            const start = coordinates[dragState.start];
+            if (!dragState.preview) {
+                dragState.preview = svgElement('line', { class: 'preview-line', x1: start.x, y1: start.y, x2: start.x, y2: start.y });
+                svg.appendChild(dragState.preview);
+            }
+            dragState.preview.setAttribute('x2', endPoint.x);
+            dragState.preview.setAttribute('y2', endPoint.y);
+        }
+
+        svg.addEventListener('pointerdown', event => {
+            const dot = event.target.closest('[data-dot]');
+            if (!dot || !boxOwners.includes(null)) return;
+            dragState = { start: Number(dot.dataset.dot), preview: null };
+            dot.classList.add('dragging');
+            svg.setPointerCapture(event.pointerId);
+            updatePreview(coordinates[dragState.start]);
+        });
+
+        svg.addEventListener('pointermove', event => {
+            if (!dragState) return;
+            updatePreview(svgPoint(event));
+        });
+
+        svg.addEventListener('pointerup', event => {
+            if (!dragState) return;
+            const endDot = nearestDot(svgPoint(event));
+            const startDot = dragState.start;
+            svg.releasePointerCapture(event.pointerId);
+            dragState = null;
+            render();
+            if (endDot !== null && endDot !== startDot) playConnection(startDot, endDot);
+        });
+
+        svg.addEventListener('pointercancel', () => { dragState = null; render(); });
 
         function findCompletedBoxes() {
             const completed = [];
