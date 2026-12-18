@@ -16,6 +16,7 @@
             <ul class="nav-menu">
                 <li><a href="#home" class="nav-link"><i class="fas fa-home"></i> Home</a></li>
                 <li><a href="#about" class="nav-link"><i class="fas fa-user"></i> About</a></li>
+                <li><a href="#converter" class="nav-link"><i class="fas fa-calendar-days"></i> Converter</a></li>
                 <li><a href="#education" class="nav-link"><i class="fas fa-graduation-cap"></i> Education</a></li>
                 <li><a href="#projects" class="nav-link"><i class="fas fa-code-branch"></i> Projects</a></li>
                 <li><a href="fun/index.html" class="nav-link"><i class="fas fa-gamepad"></i> Fun</a></li>
@@ -47,6 +48,49 @@
                     <a href="https://github.com/sumiksha2058" target="_blank" class="btn btn-secondary"><i class="fab fa-github"></i> View GitHub</a>
                     <a href="cv.pdf" download class="btn btn-secondary"><i class="fas fa-download"></i> Download CV</a>
                 </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AD ↔ BS Converter Section -->
+    <section id="converter" class="converter-section">
+        <div class="container">
+            <h2 class="section-title">AD ↔ BS Date Converter</h2>
+            <p class="converter-intro">Convert Gregorian dates to Nepal's Bikram Sambat calendar and back again.</p>
+            <div class="converter-shell">
+                <div class="converter-toolbar">
+                    <span class="converter-label">Choose a direction</span>
+                    <div class="direction-switch" role="group" aria-label="Conversion direction">
+                        <button class="direction-button" type="button" data-direction="ad-to-bs" aria-pressed="true">AD → BS</button>
+                        <button class="direction-button" type="button" data-direction="bs-to-ad" aria-pressed="false">BS → AD</button>
+                    </div>
+                </div>
+                <div class="converter-grid">
+                    <form class="converter-form" id="converter-form">
+                        <label for="date-input" id="date-label">Gregorian date (AD)</label>
+                        <input id="date-input" name="date" type="date" required aria-describedby="date-help">
+                        <p class="converter-help" id="date-help">Select an AD date to find its matching BS date.</p>
+                        <div class="converter-actions">
+                            <button class="btn btn-primary" type="submit"><i class="fas fa-arrows-rotate"></i> Convert date</button>
+                            <button class="btn btn-secondary" type="button" id="reset-converter"><i class="fas fa-rotate-left"></i> Reset</button>
+                        </div>
+                        <p class="converter-message" id="converter-message" role="alert" aria-live="polite"></p>
+                    </form>
+                    <div class="converter-result" id="converter-result" aria-live="polite" aria-atomic="true">
+                        <span class="result-kicker">Your converted date</span>
+                        <p class="result-placeholder" id="result-placeholder">Enter a date and press “Convert date” to see the matching calendar date.</p>
+                        <div id="result-content" hidden>
+                            <p class="result-date" id="result-date"></p>
+                            <p class="result-weekday" id="result-weekday"></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="quick-examples" aria-label="Quick examples">
+                    <span>Try an example:</span>
+                    <button class="example-button" type="button" data-direction="ad-to-bs" data-value="2024-02-29">2024-02-29 AD</button>
+                    <button class="example-button" type="button" data-direction="bs-to-ad" data-value="2080-01-15">2080-01-15 BS</button>
+                </div>
+                <p class="converter-note">Supported range: BS 1975–2099 · Dates are validated without automatic rollover.</p>
             </div>
         </div>
     </section>
@@ -260,6 +304,7 @@
         </div>
     </footer>
 
+    <script src="vendor/ndc-browser.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
