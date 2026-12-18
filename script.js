@@ -182,3 +182,29 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     setDirection('ad-to-bs');
 })();
+
+// Tools submenu behavior
+ document.addEventListener('DOMContentLoaded', () => {
+    const toolsDropdown = document.querySelector('.nav-dropdown');
+    const toolsToggle = document.querySelector('#tools-toggle');
+    const toolsMenu = document.querySelector('#tools-menu');
+    if (!toolsDropdown || !toolsToggle || !toolsMenu) return;
+
+    toolsToggle.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const open = toolsDropdown.classList.toggle('open');
+        toolsToggle.setAttribute('aria-expanded', String(open));
+    });
+
+    toolsMenu.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
+        toolsDropdown.classList.remove('open');
+        toolsToggle.setAttribute('aria-expanded', 'false');
+    }));
+
+    document.addEventListener('click', (event) => {
+        if (!toolsDropdown.contains(event.target)) {
+            toolsDropdown.classList.remove('open');
+            toolsToggle.setAttribute('aria-expanded', 'false');
+        }
+    });
+});
