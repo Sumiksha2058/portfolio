@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tools - Sumiksha Neupane</title>
+    <script src="../theme-manager.js"></script>
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { padding: 40px 20px; }
+        .tools-header { text-align: center; margin: 35px auto 60px; }
+        .tools-header h1 { font-size: 3rem; color: var(--text-primary); margin-bottom: 10px; font-weight: 800; }
+        .tools-header p { font-size: 1.1rem; color: var(--text-secondary); }
+        .tools-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2.5rem; max-width: 1000px; margin: 0 auto; }
+        .tool-card { background: var(--bg-secondary); border-radius: 20px; overflow: hidden; box-shadow: var(--shadow-sm); transition: all .3s ease; display: flex; flex-direction: column; }
+        .tool-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-md); }
+        .tool-icon { background: linear-gradient(135deg, var(--accent), var(--accent-light)); color: white; padding: 50px; text-align: center; font-size: 3.5rem; }
+        .tool-content { padding: 2rem; display: flex; flex-direction: column; flex: 1; }
+        .tool-content h2 { color: var(--text-primary); margin-bottom: 10px; font-size: 1.5rem; }
+        .tool-content p { color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.6; flex: 1; }
+        .tool-content .btn { justify-content: center; }
+        @media (max-width: 768px) { .tools-header h1 { font-size: 2rem; } .tools-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="back-link-container">
+            <a href="../index.html" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back to Home</a>
+        </div>
+        <header class="tools-header">
+            <h1><i class="fas fa-toolbox"></i> Tools</h1>
+            <p>Simple browser tools for everyday tasks</p>
+        </header>
+        <main class="tools-grid">
+            <article class="tool-card">
+                <div class="tool-icon"><i class="fas fa-calendar-days"></i></div>
+                <div class="tool-content">
+                    <h2>AD ↔ BS Date Converter</h2>
+                    <p>Convert dates between the Gregorian calendar and Nepal's Bikram Sambat calendar with validation and weekday details.</p>
+                    <a href="date-converter.html" class="btn btn-primary">Open Date Converter <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </article>
+        </main>
+    </div>
+</body>
+</html>
